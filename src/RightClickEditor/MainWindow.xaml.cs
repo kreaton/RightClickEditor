@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         Deactivated += (_, _) => Commit(FocusManager.GetFocusedElement(this) as TextBox);
         Closing += (_, _) => Commit(FocusManager.GetFocusedElement(this) as TextBox);
         Loaded += async (_, _) => await ShowUpdateNotice();
+        Loaded += async (_, _) => await _model.LoadApps();
         KeyDown += (_, e) => { if (e.Key == Key.F1) OnAbout(this, e); };
     }
 
@@ -73,6 +74,15 @@ public partial class MainWindow : Window
                 $"“{entry.Label}” was not added here, but probably by the program itself. Do you want to remove it?\n\nYou can add the program again with Add program…",
                 Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         _model.Remove(entry);
+    }
+
+    private async void OnRestartExplorer(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(this, "Restarting Explorer closes your open folder windows, and the taskbar disappears for a moment. Other programs stay open.\n\nRestart Explorer now?",
+                Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        RestartButton.IsEnabled = false;
+        try { await _model.RestartExplorer(); }
+        finally { RestartButton.IsEnabled = true; }
     }
 
     private void OnTypesKey(object sender, KeyEventArgs e)

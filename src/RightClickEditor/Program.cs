@@ -20,7 +20,7 @@ internal static class Program
         Updater.Start(BuildInfo.RepoUrl);
 
         // For tests: another place under HKEY_CURRENT_USER than the real menus.
-        var app = new App { Menu = args is ["--classes", var key] ? new EditMenu(key) : new EditMenu() };
+        var app = args is ["--classes", var key] ? new App { Menu = new(key), Apps = new(key + @"\Blocked") } : new App();
         app.InitializeComponent();
         app.Run();
 

@@ -44,10 +44,20 @@
             </DockPanel>
         </Border>
 
+        <!-- Shown after a switch under "From Windows apps" -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" Padding="24,8"
+                Visibility="{Binding NeedsRestart, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <Button x:Name="RestartButton" DockPanel.Dock="Right" Content="_Restart Explorer…" Click="OnRestartExplorer" Margin="16,0,0,0" />
+                <TextBlock Text="Your change shows when Explorer has restarted, or after you sign in again." VerticalAlignment="Center" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+
         <DockPanel DockPanel.Dock="Bottom" Margin="24,8,24,16">
             <Button DockPanel.Dock="Right" Content="A_bout" ToolTip="F1" Click="OnAbout" VerticalAlignment="Bottom" Margin="16,0,0,0" />
             <TextBlock Style="{StaticResource Quiet}" FontSize="12" VerticalAlignment="Center"
-                       Text="On Windows 11 these lines are under “Show more options” in the right-click menu, or press Shift while you right-click." />
+                       Text="On Windows 11 the lines you add are under “Show more options” in the right-click menu, or press Shift while you right-click." />
         </DockPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="24,20,24,12">
@@ -84,6 +94,30 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <StackPanel Visibility="{Binding HasApps, Converter={StaticResource Visible}}">
+                    <TextBlock Text="From Windows apps" Style="{StaticResource Heading}" />
+                    <TextBlock Text="These apps add their own lines, such as “Edit with Paint”. Untick one to hide its lines for all file types. The app stays installed."
+                               Style="{StaticResource Quiet}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Apps}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Padding="16,8">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Right" Content="Show" IsChecked="{Binding IsShown}" VerticalAlignment="Center" MinWidth="0" Margin="12,0,0,0"
+                                                  AutomationProperties.Name="{Binding Name, StringFormat=Show {0}}" />
+                                        <Image Source="{Binding Icon}" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Types}" ToolTip="{Binding AllTypes}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

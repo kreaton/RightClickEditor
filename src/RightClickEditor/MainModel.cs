@@ -31,15 +31,40 @@ public sealed class EntryModel(MenuEntry entry, EditMenu menu)
     }
 }
 
+/// <summary>An app with menu lines of its own, and the switch for them.</summary>
+public sealed class AppModel(MenuApp app, WindowsApps apps, Action changed)
+{
+    public string Name => app.Name;
+    public ImageSource? Icon => app.Icon;
+    public string AllTypes => string.Join(" ", app.Types);
+    public string Types => app.Types.Contains("*") ? "All files"
+        : app.Types.Count <= 6 ? string.Join(", ", app.Types) : $"{string.Join(", ", app.Types.Take(5))} and {app.Types.Count - 5} more";
+
+    /// <summary>What Explorer shows now: it reads the switch only when it starts.</summary>
+    public bool WasShown { get; set; } = !apps.IsHidden(app);
+
+    public bool IsShown
+    {
+        get => !apps.IsHidden(app);
+        set
+        {
+            apps.SetHidden(app, !value);
+            changed();
+        }
+    }
+}
+
 /// <summary>Everything the window shows. Each change goes straight to Windows.</summary>
 public sealed class MainModel : INotifyPropertyChanged
 {
     private readonly EditMenu _menu;
+    private readonly WindowsApps _windowsApps;
     private string _shown = "";
 
-    public MainModel(EditMenu menu)
+    public MainModel(EditMenu menu, WindowsApps windowsApps)
     {
         _menu = menu;
+        _windowsApps = windowsApps;
         Refresh();
     }
 
@@ -47,6 +72,28 @@ public sealed class MainModel : INotifyPropertyChanged
 
     public ObservableCollection<EntryModel> Entries { get; } = [];
     public bool IsEmpty => Entries.Count == 0;
+
+    /// <summary>Apps that build their lines into Windows, such as Paint. They can be hidden, but not changed.</summary>
+    public IReadOnlyList<AppModel> Apps { get; private set; } = [];
+    public bool HasApps => Apps.Count > 0;
+    public bool NeedsRestart => Apps.Any(a => a.IsShown != a.WasShown);
+
+    public async Task LoadApps()
+    {
+        var apps = await Task.Run(WindowsApps.Read);
+        Apps = apps.Select(a => new AppModel(a, _windowsApps, () => Changed(nameof(NeedsRestart)))).ToList();
+        Changed(nameof(Apps));
+        Changed(nameof(HasApps));
+    }
+
+    public async Task RestartExplorer()
+    {
+        await Explorer.Restart();
+        foreach (var app in Apps) app.WasShown = app.IsShown;
+        Changed(nameof(NeedsRestart));
+    }
+
+    private void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
 
     /// <summary>Returns false when the program is in the menu already.</summary>
     public bool Add(string program)
@@ -72,7 +119,7 @@ public sealed class MainModel : INotifyPropertyChanged
         _shown = now;
         Entries.Clear();
         foreach (var entry in entries) Entries.Add(new(entry, _menu));
-        PropertyChanged?.Invoke(this, new(nameof(IsEmpty)));
+        Changed(nameof(IsEmpty));
     }
 
     private static string NameOf(string program)

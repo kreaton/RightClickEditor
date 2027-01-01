@@ -13,7 +13,7 @@
 
 ![The Right Click Editor window with programs that are in the right-click menu](images/screenshot.png)
 
-**Adds and removes “Edit with …” in the menu you get when you right-click a file.**
+**Adds and removes “Edit with …” in the menu you get when you right-click a file, and hides the lines of Windows apps such as Paint and Photos.**
 
 ## Install
 
@@ -35,9 +35,21 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 - **Lines that programs added themselves**, such as “Edit with VS Code”, are shown too if they are yours and not the whole PC's. You are asked before one of those is removed.
 - **If a program is gone**, its line says so, and you can remove it.
 
+### Lines from Windows apps
+
+Apps such as Paint, Photos, Clipchamp and Copilot build their lines into Windows, for example “Edit with Paint”. They are listed under **From Windows apps**. Untick one to hide its lines, and tick it to get them back.
+
+- It applies to all of the app's file types at once. The app stays installed, and stays under **Open with**.
+- The change shows when Explorer has restarted. **Restart Explorer…** does that; it closes your open folder windows.
+- The choice is kept in Windows' list of blocked shell extensions for your user, `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked`.
+
+### Kreaton Text
+
 [Kreaton Text](https://github.com/kreaton/KreatonText) can switch its own line on and off. Both apps use the same line, so you never get two.
 
-Changes work at once and need no administrator rights. They are kept under `HKEY_CURRENT_USER\Software\Classes`, in `*\shell` for all files and in `SystemFileAssociations\.<type>\shell` for one file type. When you uninstall the app, the menu lines stay and go on working, so remove the ones you don't want first.
+### Good to know
+
+Changes to “Edit with” lines work at once. Nothing here needs administrator rights. The “Edit with” lines are kept under `HKEY_CURRENT_USER\Software\Classes`, in `*\shell` for all files and in `SystemFileAssociations\.<type>\shell` for one file type. When you uninstall the app, the lines stay and go on working, and hidden ones stay hidden, so change that first if you want to.
 
 ## Credits
 
